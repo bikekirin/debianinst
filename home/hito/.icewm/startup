@@ -1,0 +1,22 @@
+#!/bin/sh
+
+fcitx5 -d &
+
+firefox &
+
+xfce4-terminal &
+
+thunar &
+
+geany &
+
+pasystray &
+
+nm-applet &
+
+xfce4-power-manager &
+
+# 10分で画面消灯（スタンバイ）、15分でサスペンド、20分でオフ
+xset dpms 600 900 1200
+xset +dpms
+
