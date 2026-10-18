@@ -1,4 +1,41 @@
 # debianインストール
+## 環境の復元・クローン方法（別環境・再インストール時）
+新しい環境や Alpine Linux を再インストールした後に本環境を復元する場合は、まず `git` をインストールしてリポジトリを取得します。
+
+1. **git のインストール**
+   ```sh
+   doas apk add git
+   ```
+
+2. **リポジトリのクローンとディレクトリ移動**
+   - HTTPS を利用する場合:
+     ```sh
+     git clone https://github.com/bikekirin/dinst.debiangit
+     cd debianinst
+     ```
+   - SSH 鍵を設定済みの場合:
+     ```sh
+     git clone git@github.com:bikekirin/debianinst.git
+     cd debianinst
+     ```
+
+クローン完了後、続けて下記の「一括セットアップ」を実行するか、「手動での設定手順」に従って設定を行ってください。
+
+---
+
+## 一括セットアップ（setup.sh）
+本リポジトリの設定やパッケージインストールを一括で自動適用するスクリプトを用意しています。
+
+### 実行方法
+ターミナルで以下のコマンドを実行します：
+```sh
+chmod +x setup.sh
+./setup.sh
+```
+
+スクリプト完了後は、システムの再起動（または再ログイン）を行い、X11 起動後にターミナルで `fcitx5-configtool` を実行して Mozc を入力メソッドに追加してください。
+
+---
 1. 必要なパッケージのインストール
 ```zsh
 sudo apt update
