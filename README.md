@@ -16,6 +16,8 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [6. IceWM 起動時の自動起動設定](#6-icewm-起動時の自動起動設定)
   - [7. Mozc の有効化](#7-mozc-の有効化)
 - [日常の運用（Git による設定管理）](#日常の運用git-による設定管理)
+  - [基本のワークフロー（変更と push）](#基本のワークフロー変更と-push)
+  - [トラブルシューティング：push が拒否（rejected / fetch first）された場合](#トラブルシューティングpush-が拒否rejected--fetch-firstされた場合)
 
 ---
 
@@ -187,18 +189,46 @@ IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための
 
 設定ファイルを変更した際は、リポジトリに反映して Git で管理します。
 
-### 例：設定変更をリポジトリへ反映して push する手順
+### 基本のワークフロー（変更と push）
+
+1. **作業前にリモートの最新状態を取得する**  
+   GitHub の Web 画面上や別環境で行った変更を取りこぼさないよう、作業前に pull する習慣をつけておきます。
+   ```sh
+   cd ~/debianinst
+   git pull
+   ```
+
+2. **変更した設定ファイルをリポジトリディレクトリへコピー**
+   ```sh
+   cp ~/.zshrc home/hito/
+   cp ~/.icewm/startup home/hito/.icewm/
+   ```
+
+3. **差分確認とコミット・プッシュ**
+   ```sh
+   git status
+   git diff
+   git add .
+   git commit -m "設定の更新内容"
+   git push origin main
+   ```
+
+### トラブルシューティング：push が拒否（rejected / fetch first）された場合
+
+GitHub の Web 上で `.gitignore` や `README.md` などを編集・追加した直後などに、ローカルの変更を push しようとすると以下のようなエラーが発生することがあります。
+
+```text
+! [rejected]        main -> main (fetch first)
+error: failed to push some refs to '...'
+hint: Updates were rejected because the remote contains work that you do not have locally.
+```
+
+これは「リモート側にローカルが知らない変更がある」という警告です。以下の手順でリモートの変更を取り込み（リベース）、再度 push します。
+
 ```sh
-cd ~/debianinst
+# 1. リモートの変更を取り込んでローカルコミットを乗せ直す
+git pull --rebase origin main
 
-# 変更した設定ファイルをリポジトリディレクトリへコピー
-cp ~/.zshrc home/hito/
-cp ~/.icewm/startup home/hito/.icewm/
-
-# 差分確認とコミット・プッシュ
-git status
-git diff
-git add .
-git commit -m "設定の更新内容"
+# 2. 再度 push する
 git push origin main
 ```
