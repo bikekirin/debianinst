@@ -1,6 +1,6 @@
 # Debian インストール・環境設定
 
-lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化して、Debian13netinstして IceWM + Fcitx5-Mozc による軽量デスクトップ環境を構築するための設定ファイル群およびセットアップ手順です。
+lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したものに、Debian13netinst　IceWM + Fcitx5-Mozc による軽量デスクトップ環境を構築するための設定ファイル群およびセットアップ手順です。
 
 ---
 
