@@ -14,7 +14,8 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [4. tty1 自動ログインの設定](#4-tty1-自動ログインの設定)
   - [5. startx の自動実行設定](#5-startx-の自動実行設定)
   - [6. IceWM 起動時の自動起動設定](#6-icewm-起動時の自動起動設定)
-  - [7. Mozc の有効化](#7-mozc-の有効化)
+  - [7. デスクトップ・各種アプリの設定（.config）の配置](#7-デスクトップ各種アプリの設定configの配置)
+  - [8. Mozc の確認・有効化](#8-mozc-の確認有効化)
 - [日常の運用（Git による設定管理）](#日常の運用git-による設定管理)
   - [基本のワークフロー（変更と push）](#基本のワークフロー変更と-push)
   - [トラブルシューティング：push が拒否（rejected / fetch first）された場合](#トラブルシューティングpush-が拒否rejected--fetch-firstされた場合)
@@ -57,18 +58,24 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-スクリプト完了後は、システムの再起動（または再ログイン）を行い、X11 起動後にターミナルで `fcitx5-configtool` を実行して Mozc を入力メソッドに追加してください。
+スクリプト実行により、パッケージのインストール、ホームディレクトリ設定（`.config`, `.icewm`, 各種 dotfiles）、システム設定が一括で配置されます。
+スクリプト完了後は、システムの再起動（または再ログイン）を行ってください。日本語入力 (Mozc) も `.config/fcitx5` の設定により自動で有効になります。
 
 ---
 
 ## 手動での設定手順
 
 ### 1. 必要なパッケージのインストール
-デスクトップ環境の基本パッケージをインストールします。
+デスクトップ環境および利用する各種アプリケーションのパッケージをインストールします。
 ```sh
 sudo apt update
-sudo apt install -y xorg icewm xinit xfce4-terminal firefox-esr thunar geany
+sudo apt install -y \
+    xorg icewm xinit xfce4-terminal firefox-esr thunar geany \
+    mousepad volumeicon-alsa pasystray network-manager-applet \
+    xfce4-power-manager pulseaudio-utils \
+    fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk
 ```
+※ `WezTerm` や `Neovim` などリポジトリ設定に含まれる一部のツールは、必要に応じて公式配布パッケージ（.deb）やバイナリから別途インストールしてください。
 
 ### 2. タッチパッドの設定
 タッチパッドのタップ操作やスクロール設定を反映します。
@@ -175,7 +182,36 @@ IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための
    ```
    ※ `~/.icewm/startup` では `fcitx5 -d &` などをバックグラウンド起動します。
 
-### 7. Mozc の有効化
+### 7. デスクトップ・各種アプリの設定（.config）の配置
+Geany、Thunar、Mousepad、WezTerm、Fcitx5、音量・電源管理などの設定ファイルを配置します。
+
+1. **設定ファイルのコピー**
+   ```sh
+   mkdir -p ~/.config
+   cp -r home/hito/.config/. ~/.config/
+   ```
+
+2. **スクリプトへの実行権限付与**
+   音声プロファイル修復スクリプトに実行権限を付与します：
+   ```sh
+   chmod +x ~/.config/autostart-scripts/fix-audio.sh
+   ```
+
+3. **autostart のパス確認（任意）**
+   `~/.config/autostart/fix-audio.desktop` 内のパスが `/home/hito/...` となっているため、ユーザー名が `hito` 以外の場合は自身のユーザー名または `$HOME` に合わせて調整してください。
+
+#### 主な .config 管理対象
+- `fcitx5/`: 日本語入力設定（デフォルトで Mozc を利用するプロファイル設定済み）
+- `geany/`: エディタ設定・ファイルタイプ定義・テンプレート
+- `Thunar/`, `xfce4/`: ファイルマネージャのショートカット（accels）、カスタムアクション、隠しファイル表示設定
+- `Mousepad/`: テキストエディタのキーボードショートカット設定
+- `wezterm/`: ターミナルエミュレータの外観・キーバインド設定
+- `volumeicon/`: システムトレイの音量アイコン設定
+- `autostart/`, `autostart-scripts/`: ログイン時にオーディオプロファイルを自動設定するスクリプト
+
+### 8. Mozc の確認・有効化
+`.config/fcitx5/profile` が配置されているため、通常は再起動後に自動で Mozc が有効になります。
+もし動作しない場合や設定を変更したい場合は、以下を実行してください：
 1. `startx` でデスクトップを起動します。
 2. ターミナルを開き、以下を実行して設定画面を開きます：
    ```sh
@@ -202,6 +238,10 @@ IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための
    ```sh
    cp ~/.zshrc home/hito/
    cp ~/.icewm/startup home/hito/.icewm/
+   # .config 配下の設定を更新する場合（例）
+   cp -r ~/.config/geany home/hito/.config/
+   cp -r ~/.config/wezterm home/hito/.config/
+   cp -r ~/.config/fcitx5 home/hito/.config/
    ```
 
 3. **差分確認とコミット・プッシュ**

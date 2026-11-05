@@ -17,6 +17,12 @@ sudo apt install -y \
     firefox-esr \
     thunar \
     geany \
+    mousepad \
+    volumeicon-alsa \
+    pasystray \
+    network-manager-applet \
+    xfce4-power-manager \
+    pulseaudio-utils \
     fcitx5 \
     fcitx5-mozc \
     fcitx5-configtool \
@@ -30,6 +36,7 @@ im-config -n fcitx5
 # 3. ホームディレクトリの設定ファイル配置
 echo ">>> ホームディレクトリの設定ファイルを配置します..."
 mkdir -p "$HOME/.icewm"
+mkdir -p "$HOME/.config"
 
 # home/hito 配下のファイルを現在のユーザーのホームディレクトリにコピー
 if [ -d "$SCRIPT_DIR/home/hito" ]; then
@@ -39,6 +46,12 @@ fi
 # 実行権限の付与
 [ -f "$HOME/.xinitrc" ] && chmod +x "$HOME/.xinitrc"
 [ -f "$HOME/.icewm/startup" ] && chmod +x "$HOME/.icewm/startup"
+[ -f "$HOME/.config/autostart-scripts/fix-audio.sh" ] && chmod +x "$HOME/.config/autostart-scripts/fix-audio.sh"
+
+# autostart のパスを実行ユーザーのホームディレクトリに調整
+if [ -f "$HOME/.config/autostart/fix-audio.desktop" ]; then
+    sed -i "s|/home/hito|$HOME|g" "$HOME/.config/autostart/fix-audio.desktop"
+fi
 
 # 4. システム設定ファイル (/etc) の配置
 echo ">>> システム設定ファイルを配置します..."
@@ -58,4 +71,5 @@ if [ -f "$SCRIPT_DIR/etc/systemd/system/getty@tty1.service.d/override.conf" ]; t
 fi
 
 echo "=== セットアップが完了しました ==="
-echo "システムを再起動後、GUI起動時に fcitx5-configtool を実行して Mozc を追加してください。"
+echo "システムを再起動後、GUI起動時に日本語入力 (Mozc) が自動的に有効になります。"
+echo "（※設定の変更や確認は fcitx5-configtool で行えます）"
