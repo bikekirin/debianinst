@@ -1,3 +1,23 @@
 .DS_Store
 **/.DS_Store
 
+# Cache and temporary files
+*.log
+*.socket
+*~
+*.swp
+
+# Sensitive / machine-specific application data
+**/mozc/
+**/dconf/
+**/ibus/
+**/fcitx/
+**/netsurf/
+**/Antigravity/
+**/Antigravity IDE/
+
+# Application runtime/session state
+**/geany/session.conf
+**/geany/geany_socket*
+**/fcitx5/conf/cached_layouts
+
