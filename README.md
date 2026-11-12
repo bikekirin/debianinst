@@ -17,7 +17,8 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [7. デスクトップ・各種アプリの設定（.config）の配置](#7-デスクトップ各種アプリの設定configの配置)
   - [8. Mozc の確認・有効化](#8-mozc-の確認有効化)
 - [日常の運用（Git による設定管理）](#日常の運用git-による設定管理)
-  - [基本のワークフロー（変更と push）](#基本のワークフロー変更と-push)
+  - [基本のワークフロー（設定変更と push）](#基本のワークフロー設定変更と-push)
+  - [新しいアプリ設定を .config 管理対象に追加したい場合](#新しいアプリ設定を-config-管理対象に追加したい場合)
   - [トラブルシューティング：push が拒否（rejected / fetch first）された場合](#トラブルシューティングpush-が拒否rejected--fetch-firstされた場合)
 
 ---
@@ -183,13 +184,22 @@ IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための
    ※ `~/.icewm/startup` では `fcitx5 -d &` などをバックグラウンド起動します。
 
 ### 7. デスクトップ・各種アプリの設定（.config）の配置
-Geany、Thunar、Mousepad、WezTerm、Fcitx5、音量・電源管理などの設定ファイルを配置します。
+Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・電源管理などの設定ファイルを配置します。
 
-1. **設定ファイルのコピー**
+本環境では、設定の二重管理や手動コピーの手間をなくし、**ホーム環境と Git リポジトリをリアルタイムに双方向連動させるため「シンボリックリンク方式」**を採用しています。
+
+#### シンボリックリンク運用の特徴
+- **双方向の自動連動**: 実体は Git リポジトリ（`~/debianinst/home/hito/.config/`）にあり、`~/.config/` から各ディレクトリへシンボリックリンクを貼ります。どちら側で編集しても即座に反映されます。
+- **Git リポジトリをクリーンに維持**: `~/.config` ディレクトリ丸ごとではなく、管理対象のアプリケーション単位でリンクを貼るため、ブラウザの一時ファイルやキャッシュ、セッションデータがリポジトリに入り込みません。
+- **安全な自動退避**: リンク作成スクリプト（`link-dotfiles.sh`）は、既存の実体ファイル・ディレクトリを自動的に `/tmp/config_backup_YYYYMMDD_HHMMSS/` にバックアップしてからリンクを作成します。
+
+#### 設定手順
+
+1. **シンボリックリンクの作成**
    ```sh
-   mkdir -p ~/.config
-   cp -r home/hito/.config/. ~/.config/
+   ./link-dotfiles.sh
    ```
+   ※ `setup.sh` を実行した場合は、自動的に `./link-dotfiles.sh` が呼び出されます。
 
 2. **スクリプトへの実行権限付与**
    音声プロファイル修復スクリプトに実行権限を付与します：
@@ -201,13 +211,16 @@ Geany、Thunar、Mousepad、WezTerm、Fcitx5、音量・電源管理などの設
    `~/.config/autostart/fix-audio.desktop` 内のパスが `/home/hito/...` となっているため、ユーザー名が `hito` 以外の場合は自身のユーザー名または `$HOME` に合わせて調整してください。
 
 #### 主な .config 管理対象
+- `nvim/`: Neovim 設定（Lazy.nvim プラグイン構成・キーバインド）
+- `wezterm/`: ターミナルエミュレータの外観（透過度・フォント等）・キーバインド設定
 - `fcitx5/`: 日本語入力設定（デフォルトで Mozc を利用するプロファイル設定済み）
-- `geany/`: エディタ設定・ファイルタイプ定義・テンプレート
+- `wireplumber/`: PipeWire/WirePlumber のオーディオプロファイル設定（ALSAカード設定等）
+- `geany/`: 軽量IDE設定・ファイルタイプ定義・テンプレート
 - `Thunar/`, `xfce4/`: ファイルマネージャのショートカット（accels）、カスタムアクション、隠しファイル表示設定
 - `Mousepad/`: テキストエディタのキーボードショートカット設定
-- `wezterm/`: ターミナルエミュレータの外観・キーバインド設定
 - `volumeicon/`: システムトレイの音量アイコン設定
 - `autostart/`, `autostart-scripts/`: ログイン時にオーディオプロファイルを自動設定するスクリプト
+- `mimeapps.list`: 既定のアプリケーション関連付け設定
 
 ### 8. Mozc の確認・有効化
 `.config/fcitx5/profile` が配置されているため、通常は再起動後に自動で Mozc が有効になります。
@@ -225,7 +238,9 @@ Geany、Thunar、Mousepad、WezTerm、Fcitx5、音量・電源管理などの設
 
 設定ファイルを変更した際は、リポジトリに反映して Git で管理します。
 
-### 基本のワークフロー（変更と push）
+### 基本のワークフロー（設定変更と push）
+
+`.config` 配下の各設定はシンボリックリンクになっているため、**普段通りエディタやアプリの設定画面から変更するだけで、自動的にリポジトリ側に変更が反映されます**。手動で `cp` する必要はありません。
 
 1. **作業前にリモートの最新状態を取得する**  
    GitHub の Web 画面上や別環境で行った変更を取りこぼさないよう、作業前に pull する習慣をつけておきます。
@@ -234,24 +249,41 @@ Geany、Thunar、Mousepad、WezTerm、Fcitx5、音量・電源管理などの設
    git pull
    ```
 
-2. **変更した設定ファイルをリポジトリディレクトリへコピー**
-   ```sh
-   cp ~/.zshrc home/hito/
-   cp ~/.icewm/startup home/hito/.icewm/
-   # .config 配下の設定を更新する場合（例）
-   cp -r ~/.config/geany home/hito/.config/
-   cp -r ~/.config/wezterm home/hito/.config/
-   cp -r ~/.config/fcitx5 home/hito/.config/
-   ```
+2. **普段通り設定を編集・確認**
+   - 例: Neovim や WezTerm の設定変更、GUI設定の調整などを行うと、リポジトリ内のファイルも即座に同一内容となります。
 
 3. **差分確認とコミット・プッシュ**
    ```sh
+   cd ~/debianinst
+
+   # 変更差分を確認
    git status
    git diff
+
+   # コミットとプッシュ
    git add .
    git commit -m "設定の更新内容"
    git push origin main
    ```
+   ※ `.zshrc` や `.icewm/startup` など、ホーム直下に実体があるファイルを編集した場合は、手動で `~/debianinst/home/hito/` にコピーしてからコミットしてください。
+
+### 新しいアプリ設定を .config 管理対象に追加したい場合
+
+新しいアプリケーションの設定ディレクトリ（例: `~/.config/appname`）を Git 管理下に追加したい場合は、以下の手順で行います：
+
+```sh
+# 1. 実体をリポジトリ側のディレクトリへ移動
+mv ~/.config/appname ~/debianinst/home/hito/.config/
+
+# 2. リンク作成スクリプトを実行（シンボリックリンクが自動生成されます）
+~/debianinst/link-dotfiles.sh
+
+# 3. Git に追加してコミット
+cd ~/debianinst
+git add home/hito/.config/appname
+git commit -m "add: appname config"
+git push origin main
+```
 
 ### トラブルシューティング：push が拒否（rejected / fetch first）された場合
 

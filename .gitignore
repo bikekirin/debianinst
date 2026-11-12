@@ -6,6 +6,7 @@
 *.socket
 *~
 *.swp
+*.bak
 
 # Sensitive / machine-specific application data
 **/mozc/

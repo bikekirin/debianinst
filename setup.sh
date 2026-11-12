@@ -38,9 +38,20 @@ echo ">>> ホームディレクトリの設定ファイルを配置します..."
 mkdir -p "$HOME/.icewm"
 mkdir -p "$HOME/.config"
 
-# home/hito 配下のファイルを現在のユーザーのホームディレクトリにコピー
+# home/hito 配下のファイルを現在のユーザーのホームディレクトリにコピー（.config 除外）
 if [ -d "$SCRIPT_DIR/home/hito" ]; then
-    cp -r "$SCRIPT_DIR/home/hito/." "$HOME/"
+    for file in "$SCRIPT_DIR/home/hito"/.[!.]* "$SCRIPT_DIR/home/hito"/*; do
+        [ -e "$file" ] || continue
+        [ "$(basename "$file")" = ".config" ] && continue
+        cp -r "$file" "$HOME/"
+    done
+fi
+
+# .config 配下はシンボリックリンクとして配置
+if [ -x "$SCRIPT_DIR/link-dotfiles.sh" ]; then
+    "$SCRIPT_DIR/link-dotfiles.sh"
+elif [ -d "$SCRIPT_DIR/home/hito/.config" ]; then
+    cp -r "$SCRIPT_DIR/home/hito/.config/." "$HOME/.config/"
 fi
 
 # 実行権限の付与
