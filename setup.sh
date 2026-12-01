@@ -12,6 +12,13 @@ sudo apt update
 sudo apt install -y \
     xorg \
     icewm \
+    i3-wm \
+    i3status \
+    dmenu \
+    dex \
+    xss-lock \
+    i3lock \
+    x11-xserver-utils \
     xinit \
     xfce4-terminal \
     firefox-esr \
@@ -38,7 +45,7 @@ echo ">>> ホームディレクトリの設定ファイルを配置します..."
 mkdir -p "$HOME/.icewm"
 mkdir -p "$HOME/.config"
 
-# home/hito 配下の全ファイルとディレクトリを $HOME にシンボリックリンクとして配置
+# home/hito と .config/i3 を含む .config 配下の各項目を $HOME にリンク
 if [ -x "$SCRIPT_DIR/link-dotfiles.sh" ]; then
     "$SCRIPT_DIR/link-dotfiles.sh"
 fi
@@ -71,5 +78,5 @@ if [ -f "$SCRIPT_DIR/etc/systemd/system/getty@tty1.service.d/override.conf" ]; t
 fi
 
 echo "=== セットアップが完了しました ==="
-echo "システムを再起動後、GUI起動時に日本語入力 (Mozc) が自動的に有効になります。"
+echo "システムを再起動後、GUI起動時に i3 と日本語入力 (Mozc) が有効になります。"
 echo "（※設定の変更や確認は fcitx5-configtool で行えます）"

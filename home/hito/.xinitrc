@@ -1,7 +1,7 @@
 [ -f ~/.xprofile ] && . ~/.xprofile
 
-exec icewm-session
+# ssexec icewm-session
 
-# exec i3
+exec i3
 
 # test rinks

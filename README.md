@@ -1,6 +1,6 @@
 # Debian インストール・環境設定
 
-lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したものに、Debian13netinst　IceWM + Fcitx5-Mozc による軽量デスクトップ環境を構築するための設定ファイル群およびセットアップ手順です。
+lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したものに、Debian13netinst の i3 + Fcitx5-Mozc による軽量デスクトップ環境を構築するための設定ファイル群およびセットアップ手順です。IceWM の設定も引き続き利用できます。
 
 ---
 
@@ -13,7 +13,7 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [3. 日本語環境（Fcitx5-Mozc）の設定](#3-日本語環境fcitx5-mozcの設定)
   - [4. tty1 自動ログインの設定](#4-tty1-自動ログインの設定)
   - [5. startx の自動実行設定](#5-startx-の自動実行設定)
-  - [6. IceWM 起動時の自動起動設定](#6-icewm-起動時の自動起動設定)
+  - [6. IceWM 起動時の自動起動設定（IceWM 利用時）](#6-icewm-起動時の自動起動設定icewm-利用時)
   - [7. デスクトップ・各種アプリの設定（.config）の配置](#7-デスクトップ各種アプリの設定configの配置)
   - [8. Mozc の確認・有効化](#8-mozc-の確認有効化)
 - [日常の運用（Git による設定管理）](#日常の運用git-による設定管理)
@@ -59,7 +59,7 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-スクリプト実行により、パッケージのインストール、ホームディレクトリ設定（`.config`, `.icewm`, 各種 dotfiles）、システム設定が一括で配置されます。
+スクリプト実行により、パッケージのインストール、ホームディレクトリ設定（`.config`, `.icewm`, 各種 dotfiles）、システム設定が一括で配置されます。`.config/i3` は `~/.config/i3` にシンボリックリンクされ、`.xinitrc` から i3 を起動します。
 スクリプト完了後は、システムの再起動（または再ログイン）を行ってください。日本語入力 (Mozc) も `.config/fcitx5` の設定により自動で有効になります。
 
 ---
@@ -71,7 +71,8 @@ chmod +x setup.sh
 ```sh
 sudo apt update
 sudo apt install -y \
-    xorg icewm xinit xfce4-terminal firefox-esr thunar geany \
+    xorg icewm i3-wm i3status dmenu dex xss-lock i3lock x11-xserver-utils \
+    xinit xfce4-terminal firefox-esr thunar geany \
     mousepad volumeicon-alsa pasystray network-manager-applet \
     xfce4-power-manager pulseaudio-utils \
     fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk
@@ -123,8 +124,9 @@ sudo cp etc/x11/xorg.conf.d/30-touchpad.conf /etc/X11/xorg.conf.d/
      ```sh
      [ -f ~/.xprofile ] && . ~/.xprofile
 
-     exec icewm-session
+     exec i3
      ```
+     IceWM を利用する場合は `exec i3` を `exec icewm-session` に変更してください。
 
 ### 4. tty1 自動ログインの設定
 PC 起動時に tty1 へ自動ログインするように設定します。
@@ -168,8 +170,8 @@ PC 起動時に tty1 へ自動ログインするように設定します。
   fi
   ```
 
-### 6. IceWM 起動時のアプリケーション自動起動
-IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための設定を行います。
+### 6. IceWM 起動時の自動起動設定（IceWM 利用時）
+IceWM を利用する場合は、起動時に Fcitx5 や各種アプレットを自動起動するための設定を行います。i3 利用時は `.config/i3/config` の `exec` 設定がこれらを起動します。
 
 1. **ディレクトリ作成**
    ```sh
@@ -186,7 +188,7 @@ IceWM 起動時に Fcitx5 や各種アプレットを自動起動するための
 ### 7. デスクトップ・各種アプリの設定（.config）の配置
 Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・電源管理などの設定ファイルを配置します。
 
-本環境では、設定の二重管理や手動コピーの手間をなくし、**ホーム環境と Git リポジトリをリアルタイムに双方向連動させるため「シンボリックリンク方式」**を採用しています。`home/hito` 配下の全てのファイル・ディレクトリと、`.config` 配下の各項目を `$HOME` 側へリンクします。
+本環境では、設定の二重管理や手動コピーの手間をなくし、**ホーム環境と Git リポジトリをリアルタイムに双方向連動させるため「シンボリックリンク方式」**を採用しています。`home/hito` 配下の全てのファイル・ディレクトリと、`.config` 配下の各項目（`i3` を含む）を `$HOME` 側へリンクします。
 
 #### シンボリックリンク運用の特徴
 - **双方向の自動連動**: 実体は Git リポジトリ（`~/debianinst/home/hito/.config/`）にあり、`~/.config/` から各ディレクトリへシンボリックリンクを貼ります。どちら側で編集しても即座に反映されます。
@@ -212,6 +214,7 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
 
 #### 主な .config 管理対象
 - `nvim/`: Neovim 設定（Lazy.nvim プラグイン構成・キーバインド）
+- `i3/`: i3 ウィンドウマネージャの設定（キーバインド・自動起動アプリ）
 - `wezterm/`: ターミナルエミュレータの外観（透過度・フォント等）・キーバインド設定
 - `fcitx5/`: 日本語入力設定（デフォルトで Mozc を利用するプロファイル設定済み）
 - `wireplumber/`: PipeWire/WirePlumber のオーディオプロファイル設定（ALSAカード設定等）
