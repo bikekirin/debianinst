@@ -1,3 +1,9 @@
 export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
 export XMODIFIERS=@im=fcitx
+
+xset s off
+xset s noblank
+xset -dpms
+
+(sleep 15; xset s off; xset s noblank; xset -dpms) &
