@@ -45,7 +45,7 @@ echo ">>> ホームディレクトリの設定ファイルを配置します..."
 mkdir -p "$HOME/.icewm"
 mkdir -p "$HOME/.config"
 
-# home/hito と .config/i3 を含む .config 配下の各項目を $HOME にリンク
+# home/hito と .config/i3、.config/i3status を含む各項目を $HOME にリンク
 if [ -x "$SCRIPT_DIR/link-dotfiles.sh" ]; then
     "$SCRIPT_DIR/link-dotfiles.sh"
 fi

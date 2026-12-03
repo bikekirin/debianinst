@@ -215,6 +215,7 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
 #### 主な .config 管理対象
 - `nvim/`: Neovim 設定（Lazy.nvim プラグイン構成・キーバインド）
 - `i3/`: i3 ウィンドウマネージャの設定（キーバインド・自動起動アプリ）
+- `i3status/`: i3 バーに表示する Wi-Fi、バッテリー、時刻の設定
 - `wezterm/`: ターミナルエミュレータの外観（透過度・フォント等）・キーバインド設定
 - `fcitx5/`: 日本語入力設定（デフォルトで Mozc を利用するプロファイル設定済み）
 - `wireplumber/`: PipeWire/WirePlumber のオーディオプロファイル設定（ALSAカード設定等）

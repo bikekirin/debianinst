@@ -1,6 +1,6 @@
 [ -f ~/.xprofile ] && . ~/.xprofile
 
-# ssexec icewm-session
+# exec icewm-session
 
 exec i3
 
