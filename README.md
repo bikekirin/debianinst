@@ -75,9 +75,10 @@ sudo apt install -y \
     xinit xfce4-terminal firefox-esr thunar geany \
     mousepad volumeicon-alsa pasystray network-manager-applet \
     xfce4-power-manager pulseaudio-utils \
-    fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk
+    fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk \
+    neovim xinput curl gnupg ca-certificates
 ```
-※ `WezTerm` や `Neovim` などリポジトリ設定に含まれる一部のツールは、必要に応じて公式配布パッケージ（.deb）やバイナリから別途インストールしてください。
+※ `WezTerm`（安定版）は公式APTリポジトリから、`Neovim` はDebian公式リポジトリから、`setup.sh` でインストールされます。
 
 ### 2. タッチパッドの設定
 タッチパッドのタップ操作やスクロール設定を反映します。
@@ -188,7 +189,7 @@ IceWM を利用する場合は、起動時に Fcitx5 や各種アプレットを
 ### 7. デスクトップ・各種アプリの設定（.config）の配置
 Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・電源管理などの設定ファイルを配置します。
 
-本環境では、設定の二重管理や手動コピーの手間をなくし、**ホーム環境と Git リポジトリをリアルタイムに双方向連動させるため「シンボリックリンク方式」**を採用しています。`home/hito` 配下の全てのファイル・ディレクトリと、`.config` 配下の各項目（`i3` を含む）を `$HOME` 側へリンクします。
+本環境では、設定の二重管理や手動コピーの手間をなくし、**ホーム環境と Git リポジトリをリアルタイムに双方向連動させるため「シンボリックリンク方式」**を採用しています。`home/hito` 配下のファイル・ディレクトリと、`.config` 配下の各項目（`i3` を含む）を `$HOME` 側へリンクします。`.local` は全体をリンクせず、`.local/bin` 配下のスクリプトだけをリンクします。
 
 #### シンボリックリンク運用の特徴
 - **双方向の自動連動**: 実体は Git リポジトリ（`~/debianinst/home/hito/.config/`）にあり、`~/.config/` から各ディレクトリへシンボリックリンクを貼ります。どちら側で編集しても即座に反映されます。
@@ -207,6 +208,7 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
    音声プロファイル修復スクリプトに実行権限を付与します：
    ```sh
    chmod +x ~/.config/autostart-scripts/fix-audio.sh
+   chmod +x ~/.local/bin/natural-scroll.sh
    ```
 
 3. **autostart のパス確認（任意）**
