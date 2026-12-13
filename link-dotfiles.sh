@@ -40,6 +40,7 @@ for item in "$REPO_HOME"/.[!.]* "$REPO_HOME"/*; do
     [ -e "$item" ] || continue
     name="$(basename "$item")"
     [ "$name" = ".config" ] && continue
+    [ "$name" = ".local" ] && continue
     link_item "$item" "$TARGET_HOME/$name"
 done
 
@@ -50,6 +51,14 @@ for item in "$REPO_CONFIG"/.[!.]* "$REPO_CONFIG"/*; do
     [ -e "$item" ] || continue
     name="$(basename "$item")"
     link_item "$item" "$TARGET_CONFIG/$name"
+done
+
+echo "=== .local/bin のシンボリックリンク設定を開始します ==="
+mkdir -p "$TARGET_HOME/.local/bin"
+for item in "$REPO_HOME/.local/bin"/*; do
+    [ -e "$item" ] || continue
+    name="$(basename "$item")"
+    link_item "$item" "$TARGET_HOME/.local/bin/$name"
 done
 
 echo "=== シンボリックリンクの設定が完了しました ==="

@@ -217,7 +217,7 @@ bindsym $mod+r mode "resize"
 bar {
         status_command i3status
 }
-exec --no-startup-id /home/hito/.local/bin/natural-scroll.sh
+exec --no-startup-id $HOME/.local/bin/natural-scroll.sh
 
 # autostart applications
 exec --no-startup-id firefox-esr
