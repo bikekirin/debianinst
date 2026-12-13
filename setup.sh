@@ -39,7 +39,11 @@ sudo apt install -y \
     xinput \
     curl \
     gnupg \
-    ca-certificates
+    ca-certificates \
+    zsh \
+    zsh-autosuggestions \
+    zsh-syntax-highlighting \
+    zoxide
 
 # WezTerm (stable) を公式APTリポジトリからインストール
 echo ">>> WezTerm をインストールします..."
