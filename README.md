@@ -76,7 +76,8 @@ sudo apt install -y \
     mousepad volumeicon-alsa pasystray network-manager-applet \
     xfce4-power-manager pulseaudio-utils \
     fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk \
-    neovim xinput curl gnupg ca-certificates
+    neovim xinput curl gnupg ca-certificates \
+    zsh zsh-autosuggestions zsh-syntax-highlighting zoxide
 ```
 ※ `WezTerm`（安定版）は公式APTリポジトリから、`Neovim` はDebian公式リポジトリから、`setup.sh` でインストールされます。
 

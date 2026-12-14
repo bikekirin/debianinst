@@ -12,11 +12,11 @@ config.macos_window_background_blur = 20
 -- Tab
 ----------------------------------------------------
 -- タイトルバーを非表示
---config.window_decorations = "RESIZE"
+config.window_decorations = "RESIZE"
 -- タブバーの表示
 config.show_tabs_in_tab_bar = true
--- タブが一つの時は非表示
-config.hide_tab_bar_if_only_one_tab = true
+-- タブが一つの時でもタブバーを表示する（ステータス・LEADER表示のため）
+config.hide_tab_bar_if_only_one_tab = false
 -- falseにするとタブバーの透過が効かなくなる
 -- config.use_fancy_tab_bar = false
 
@@ -32,7 +32,7 @@ config.window_background_gradient = {
 }
 
 -- タブの追加ボタンを非表示
---config.show_new_tab_button_in_tab_bar = false
+config.show_new_tab_button_in_tab_bar = false
 -- nightlyのみ使用可能
 -- タブの閉じるボタンを非表示
 --config.show_close_tab_button_in_tabs = false
@@ -76,7 +76,7 @@ end)
 ----------------------------------------------------
 -- keybinds
 ----------------------------------------------------
---config.disable_default_key_bindings = true
+config.disable_default_key_bindings = true
 config.keys = require("keybinds").keys
 config.key_tables = require("keybinds").key_tables
 config.leader = { key = "q", mods = "CTRL", timeout_milliseconds = 2000 }
