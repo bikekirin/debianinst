@@ -74,6 +74,7 @@ fi
 [ -f "$HOME/.icewm/startup" ] && chmod +x "$HOME/.icewm/startup"
 [ -f "$HOME/.config/autostart-scripts/fix-audio.sh" ] && chmod +x "$HOME/.config/autostart-scripts/fix-audio.sh"
 [ -f "$HOME/.local/bin/natural-scroll.sh" ] && chmod +x "$HOME/.local/bin/natural-scroll.sh"
+[ -f "$HOME/.local/bin/firefox-esr-light.sh" ] && chmod +x "$HOME/.local/bin/firefox-esr-light.sh"
 
 # autostart のパスを実行ユーザーのホームディレクトリに調整
 if [ -f "$HOME/.config/autostart/fix-audio.desktop" ]; then

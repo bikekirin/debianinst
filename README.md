@@ -210,6 +210,7 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
    ```sh
    chmod +x ~/.config/autostart-scripts/fix-audio.sh
    chmod +x ~/.local/bin/natural-scroll.sh
+   chmod +x ~/.local/bin/firefox-esr-light.sh   # Firefox軽量設定（任意、一度Firefox起動後に実行）
    ```
 
 3. **autostart のパス確認（任意）**
