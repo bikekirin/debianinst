@@ -312,3 +312,10 @@ git pull --rebase origin main
 # 2. 再度 push する
 git push origin main
 ```
+
+## セッション保存・復元（i3-resurrect）
+
+電源を切る前に `Mod+Shift+s` を押すと、全ワークスペース（1〜10）の配置と開いているアプリが保存されます。次回起動時は自動で前回の配置が復元されます（保存が無い初回は Firefox と WezTerm が開きます）。
+
+- 復元できるのはアプリと配置までです。Firefox のタブは Firefox 自身のセッション復元、編集中ファイルの中身は各アプリ側の保存が必要です。
+- 保存先は `~/.i3/i3-resurrect/session/` です。

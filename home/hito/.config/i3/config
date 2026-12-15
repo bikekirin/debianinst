@@ -219,9 +219,10 @@ bar {
 }
 exec --no-startup-id $HOME/.local/bin/natural-scroll.sh
 
-# autostart applications
-exec --no-startup-id firefox-esr
-exec --no-startup-id wezterm
+# セッション保存・復元（i3-resurrect）
+# Mod+Shift+s で全ワークスペースを保存。起動時は前回の配置を復元する
+bindsym $mod+Shift+s exec --no-startup-id $HOME/.local/bin/session-save.sh
+exec --no-startup-id $HOME/.local/bin/session-restore.sh
 # exec --no-startup-id thunar
 # exec --no-startup-id i3-msg 'workspace number 1'
 

@@ -43,7 +43,10 @@ sudo apt install -y \
     zsh \
     zsh-autosuggestions \
     zsh-syntax-highlighting \
-    zoxide
+    zoxide \
+    pipx \
+    xdotool \
+    x11-utils
 
 # WezTerm (stable) を公式APTリポジトリからインストール
 echo ">>> WezTerm をインストールします..."
@@ -54,6 +57,10 @@ if ! command -v wezterm >/dev/null 2>&1; then
     sudo apt update
     sudo apt install -y wezterm
 fi
+
+# i3-resurrect（セッション保存・復元）を pipx でインストール
+echo ">>> i3-resurrect をインストールします..."
+pipx install i3-resurrect || pipx upgrade i3-resurrect
 
 # 2. 日本語入力 (fcitx5) の設定
 echo ">>> 入力メソッドを fcitx5 に設定します..."
@@ -75,6 +82,8 @@ fi
 [ -f "$HOME/.config/autostart-scripts/fix-audio.sh" ] && chmod +x "$HOME/.config/autostart-scripts/fix-audio.sh"
 [ -f "$HOME/.local/bin/natural-scroll.sh" ] && chmod +x "$HOME/.local/bin/natural-scroll.sh"
 [ -f "$HOME/.local/bin/firefox-esr-light.sh" ] && chmod +x "$HOME/.local/bin/firefox-esr-light.sh"
+[ -f "$HOME/.local/bin/session-save.sh" ] && chmod +x "$HOME/.local/bin/session-save.sh"
+[ -f "$HOME/.local/bin/session-restore.sh" ] && chmod +x "$HOME/.local/bin/session-restore.sh"
 
 # autostart のパスを実行ユーザーのホームディレクトリに調整
 if [ -f "$HOME/.config/autostart/fix-audio.desktop" ]; then
