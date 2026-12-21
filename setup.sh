@@ -75,8 +75,8 @@ if ! command -v niri >/dev/null 2>&1; then
     sudo apt update
     sudo apt install -y niri xwayland-satellite xwayland
 fi
-# waybarはniri設定のspawn-at-startupで起動するため、systemdサービスは無効化
-systemctl --user disable waybar.service 2>/dev/null || true
+# waybarはniri設定のspawn-at-startupで起動するため、systemdサービスはmask（disableだと戻ることがある）
+systemctl --user mask waybar.service 2>/dev/null || true
 # fcitx5をXDG autostartで起動（niri/GNOME等でも日本語入力できるように）
 mkdir -p "$HOME/.config/autostart"
 [ -f /usr/share/applications/org.fcitx.Fcitx5.desktop ] && cp /usr/share/applications/org.fcitx.Fcitx5.desktop "$HOME/.config/autostart/"

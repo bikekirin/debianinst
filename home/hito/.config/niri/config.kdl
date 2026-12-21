@@ -1,3 +1,8 @@
+environment {
+    // waybarの電源ボタン（reboot/shutdown）が見つかるよう/usr/sbinをPATHに追加
+    PATH "/home/hito/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+}
+
 // This config is in the KDL format: https://kdl.dev
 // "/-" comments out the following node.
 // Check the wiki for a full description of the configuration:
