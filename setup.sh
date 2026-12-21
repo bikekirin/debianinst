@@ -46,7 +46,15 @@ sudo apt install -y \
     zoxide \
     pipx \
     xdotool \
-    x11-utils
+    x11-utils \
+    lightdm \
+    lightdm-gtk-greeter \
+    alacritty \
+    fuzzel \
+    waybar \
+    swaylock \
+    swayidle \
+    xdg-desktop-portal-gtk
 
 # WezTerm (stable) を公式APTリポジトリからインストール
 echo ">>> WezTerm をインストールします..."
@@ -57,6 +65,21 @@ if ! command -v wezterm >/dev/null 2>&1; then
     sudo apt update
     sudo apt install -y wezterm
 fi
+
+
+# niri (Wayland) を Omakasui APTリポジトリからインストール
+echo ">>> niri をインストールします..."
+if ! command -v niri >/dev/null 2>&1; then
+    wget -qO /tmp/omakasui-archive-keyring.deb "https://packages.omakasui.org/omakasui-archive-keyring/trixie.deb"
+    sudo dpkg -i /tmp/omakasui-archive-keyring.deb
+    sudo apt update
+    sudo apt install -y niri xwayland-satellite xwayland
+fi
+# waybarはniri設定のspawn-at-startupで起動するため、systemdサービスは無効化
+systemctl --user disable waybar.service 2>/dev/null || true
+# fcitx5をXDG autostartで起動（niri/GNOME等でも日本語入力できるように）
+mkdir -p "$HOME/.config/autostart"
+[ -f /usr/share/applications/org.fcitx.Fcitx5.desktop ] && cp /usr/share/applications/org.fcitx.Fcitx5.desktop "$HOME/.config/autostart/"
 
 # i3-resurrect（セッション保存・復元）を pipx でインストール
 echo ">>> i3-resurrect をインストールします..."
@@ -97,16 +120,13 @@ if [ -f "$SCRIPT_DIR/etc/x11/xorg.conf.d/30-touchpad.conf" ]; then
     sudo cp "$SCRIPT_DIR/etc/x11/xorg.conf.d/30-touchpad.conf" /etc/X11/xorg.conf.d/
 fi
 
-if [ -f "$SCRIPT_DIR/etc/systemd/system/getty@tty1.service.d/override.conf" ]; then
-    sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
-    CURRENT_USER="$(id -un)"
-    # override.conf 内の autologin ユーザー名を現在の実行ユーザーに置換して配置
-    sed "s/--autologin [^ ]*/--autologin $CURRENT_USER/" \
-        "$SCRIPT_DIR/etc/systemd/system/getty@tty1.service.d/override.conf" | \
-        sudo tee /etc/systemd/system/getty@tty1.service.d/override.conf > /dev/null
+# LightDMでセッション（i3/IceWM/niri）を切り替えるため、tty1自動ログインは配置しない
+# 既存の自動ログインoverrideがあれば無効化する
+if [ -f /etc/systemd/system/getty@tty1.service.d/override.conf ]; then
+    sudo mv /etc/systemd/system/getty@tty1.service.d/override.conf /etc/systemd/system/getty@tty1.service.d/override.conf.bak
     sudo systemctl daemon-reload
 fi
 
 echo "=== セットアップが完了しました ==="
-echo "システムを再起動後、GUI起動時に i3 と日本語入力 (Mozc) が有効になります。"
+echo "システムを再起動後、LightDMのログイン画面で i3 / IceWM / niri を選べます。"
 echo "（※設定の変更や確認は fcitx5-configtool で行えます）"
