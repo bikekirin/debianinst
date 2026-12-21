@@ -49,6 +49,8 @@ sudo apt install -y \
     x11-utils \
     lightdm \
     lightdm-gtk-greeter \
+    accountsservice \
+    upower \
     alacritty \
     fuzzel \
     waybar \
@@ -66,6 +68,12 @@ if ! command -v wezterm >/dev/null 2>&1; then
     sudo apt install -y wezterm
 fi
 
+
+
+# LightDMのログイン画面でユーザー名が最初から入るようにする
+echo ">>> LightDMのユーザー表示を設定します..."
+sudo mkdir -p /etc/lightdm/lightdm.conf.d
+printf '[Seat:*]\ngreeter-hide-users=false\ngreeter-show-manual-login=false\n' | sudo tee /etc/lightdm/lightdm.conf.d/50-show-user.conf >/dev/null
 
 # niri (Wayland) を Omakasui APTリポジトリからインストール
 echo ">>> niri をインストールします..."
