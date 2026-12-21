@@ -32,7 +32,8 @@ config.window_background_gradient = {
 }
 
 -- タブの追加ボタンを非表示
-config.show_new_tab_button_in_tab_bar = false
+-- config.show_new_tab_button_in_tab_bar = false
+
 -- nightlyのみ使用可能
 -- タブの閉じるボタンを非表示
 --config.show_close_tab_button_in_tabs = false
