@@ -327,7 +327,8 @@ LightDM のログイン画面で **i3 / IceWM / niri** を切り替えられま�
 - niri は Debian 13 公式に無いため、Omakasui APT リポジトリからインストールします（`setup.sh` が自動で行います）。
 - 設定は `home/hito/.config/niri/config.kdl`。Mod キーは Chromebook の検索キー（ランチャーキー）です。
 - タッチパッドのスクロール向きは `touchpad` ブロックの `natural-scroll` を無効化して調整済みです。
-- waybar は niri 設定の `spawn-at-startup` で起動します。systemd の `waybar.service` が有効だとバーが2段になるため無効化済みです。
+- waybar は niri 設定の `spawn-at-startup` で起動します。systemd の `waybar.service` が有効だとバーが2段になるため `mask` 済みです（`disable` だと戻ることがありました）。
 - 日本語入力（fcitx5）は XDG autostart（`~/.config/autostart/org.fcitx.Fcitx5.desktop`）で起動します。
 - LightDM と競合するため、tty1 自動ログインと `.zprofile` の `startx` は無効化しています。戻す場合は `override.conf.bak` を戻し、`.zprofile` の `# startx` のコメントを外してください。
 - niri には i3-resurrect 相当のセッション保存・復元はありません。
+- waybar の電源ボタン用に、niri 設定の `environment` で PATH に `/usr/sbin` を追加しています。
