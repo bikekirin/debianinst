@@ -331,4 +331,5 @@ LightDM のログイン画面で **i3 / IceWM / niri** を切り替えられま�
 - 日本語入力（fcitx5）は XDG autostart（`~/.config/autostart/org.fcitx.Fcitx5.desktop`）で起動します。
 - LightDM と競合するため、tty1 自動ログインと `.zprofile` の `startx` は無効化しています。戻す場合は `override.conf.bak` を戻し、`.zprofile` の `# startx` のコメントを外してください。
 - niri には i3-resurrect 相当のセッション保存・復元はありません。
+- ログイン画面でユーザー名が最初から入るよう、`setup.sh` が `/etc/lightdm/lightdm.conf.d/50-show-user.conf`（greeter-hide-users=false）を配置します。accountsservice も合わせてインストールします。
 - waybar の電源ボタン用に、niri 設定の `environment` で PATH に `/usr/sbin` を追加しています。
