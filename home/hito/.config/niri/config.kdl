@@ -275,9 +275,10 @@ layout {
 // This line starts waybar, a commonly used bar for Wayland compositors.
 spawn-at-startup "waybar"
 spawn-at-startup "firefox-esr"
-spawn-at-startup "wezterm"
-spawn-at-startup "thunar"
-spawn-at-startup "geany"
+spawn-sh-at-startup "sleep 3 && wezterm"
+spawn-sh-at-startup "sleep 4 && thunar"
+spawn-sh-at-startup "sleep 5 && geany"
+spawn-sh-at-startup "sleep 7 && niri msg action focus-column-first"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
