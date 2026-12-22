@@ -89,3 +89,6 @@ Thumbs.db
 **/geany/session.conf
 **/geany/geany_socket*
 **/fcitx5/conf/cached_layouts
+
+home/hito/.config/Thunar/accels.scm
+home/hito/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml
