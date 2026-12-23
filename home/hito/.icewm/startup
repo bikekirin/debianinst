@@ -27,3 +27,4 @@ xfce4-power-manager &
 xset dpms 600 900 1200
 xset +dpms
 
+conky -d &
