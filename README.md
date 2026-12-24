@@ -1,6 +1,6 @@
 # Debian インストール・環境設定
 
-lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したものに、Debian13netinst の i3 + Fcitx5-Mozc による軽量デスクトップ環境を構築するための設定ファイル群およびセットアップ手順です。IceWM の設定も引き続き利用できます。
+lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したものに、Debian 13 netinst に、LightDM のログイン画面で i3 / IceWM / niri を切り替えられる軽量デスクトップ環境（Fcitx5-Mozc による日本語入力付き）を構築するための設定ファイル群およびセットアップ手順です。
 
 ---
 
@@ -11,8 +11,8 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [1. 必要なパッケージのインストール](#1-必要なパッケージのインストール)
   - [2. タッチパッドの設定](#2-タッチパッドの設定)
   - [3. 日本語環境（Fcitx5-Mozc）の設定](#3-日本語環境fcitx5-mozcの設定)
-  - [4. tty1 自動ログインの設定](#4-tty1-自動ログインの設定)
-  - [5. startx の自動実行設定](#5-startx-の自動実行設定)
+  - [4. LightDM / niri の設定](#4-lightdm--niri-の設定)
+  - [5. 旧方式（tty1 自動ログイン + startx、LightDM を使わない場合）](#5-旧方式tty1-自動ログイン--startxlightdm-を使わない場合)
   - [6. IceWM 起動時の自動起動設定（IceWM 利用時）](#6-icewm-起動時の自動起動設定icewm-利用時)
   - [7. デスクトップ・各種アプリの設定（.config）の配置](#7-デスクトップ各種アプリの設定configの配置)
   - [8. Mozc の確認・有効化](#8-mozc-の確認有効化)
@@ -20,6 +20,8 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [基本のワークフロー（設定変更と push）](#基本のワークフロー設定変更と-push)
   - [新しいアプリ設定を .config 管理対象に追加したい場合](#新しいアプリ設定を-config-管理対象に追加したい場合)
   - [トラブルシューティング：push が拒否（rejected / fetch first）された場合](#トラブルシューティングpush-が拒否rejected--fetch-firstされた場合)
+- [セッション保存・復元（i3-resurrect）](#セッション保存復元i3-resurrect)
+- [niri + LightDM（セッション切り替え）](#niri--lightdmセッション切り替え)
 
 ---
 
@@ -59,8 +61,8 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-スクリプト実行により、パッケージのインストール、ホームディレクトリ設定（`.config`, `.icewm`, 各種 dotfiles）、システム設定が一括で配置されます。`.config/i3` は `~/.config/i3` にシンボリックリンクされ、`.xinitrc` から i3 を起動します。
-スクリプト完了後は、システムの再起動（または再ログイン）を行ってください。日本語入力 (Mozc) も `.config/fcitx5` の設定により自動で有効になります。
+スクリプト実行により、パッケージのインストール、ホームディレクトリ設定（`.config`, `.icewm`, 各種 dotfiles）、システム設定が一括で配置されます。LightDM と niri（Omakasui APTリポジトリから）もインストールされ、waybar の systemd サービスは mask され、ログイン画面でユーザー名が最初から入る設定（`/etc/lightdm/lightdm.conf.d/50-show-user.conf`）も配置されます。tty1 自動ログインの override が既にあれば `.bak` に退避して無効化します。
+スクリプト完了後はシステムを再起動し、LightDM のログイン画面で i3 / IceWM / niri を選んでログインしてください。日本語入力 (Mozc) も `.config/fcitx5` の設定により自動で有効になります。
 
 ---
 
@@ -76,10 +78,14 @@ sudo apt install -y \
     mousepad volumeicon-alsa pasystray network-manager-applet \
     xfce4-power-manager pulseaudio-utils \
     fcitx5 fcitx5-mozc fcitx5-configtool im-config fonts-noto-cjk \
-    neovim xinput curl gnupg ca-certificates \
-    zsh zsh-autosuggestions zsh-syntax-highlighting zoxide
+    fonts-noto-color-emoji conky-all \
+    neovim xinput curl wget gnupg ca-certificates \
+    zsh zsh-autosuggestions zsh-syntax-highlighting zoxide \
+    pipx xdotool x11-utils \
+    lightdm lightdm-gtk-greeter accountsservice upower \
+    alacritty fuzzel waybar swaylock swayidle xdg-desktop-portal-gtk
 ```
-※ `WezTerm`（安定版）は公式APTリポジトリから、`Neovim` はDebian公式リポジトリから、`setup.sh` でインストールされます。
+※ `WezTerm`（安定版）は公式APTリポジトリから、`niri` は Omakasui APTリポジトリから（手順4参照）、`Neovim` はDebian公式リポジトリから、`setup.sh` でインストールされます。
 
 ### 2. タッチパッドの設定
 タッチパッドのタップ操作やスクロール設定を反映します。
@@ -117,7 +123,7 @@ sudo cp etc/x11/xorg.conf.d/30-touchpad.conf /etc/X11/xorg.conf.d/
      export XMODIFIERS=@im=fcitx
      ```
 
-   - `~/.xinitrc` に IceWM 起動設定を配置（リポジトリの `home/hito/.xinitrc` をコピー）:
+   - `~/.xinitrc` に i3 起動設定を配置（旧方式用。LightDM 利用時はセッション選択で切り替えるため不要）（リポジトリの `home/hito/.xinitrc` をコピー）:
      ```sh
      cp home/hito/.xinitrc ~/.xinitrc
      chmod +x ~/.xinitrc
@@ -130,47 +136,68 @@ sudo cp etc/x11/xorg.conf.d/30-touchpad.conf /etc/X11/xorg.conf.d/
      ```
      IceWM を利用する場合は `exec i3` を `exec icewm-session` に変更してください。
 
-### 4. tty1 自動ログインの設定
-PC 起動時に tty1 へ自動ログインするように設定します。
+### 4. LightDM / niri の設定
+ログイン画面は LightDM を使い、i3 / IceWM / niri を切り替えます。パッケージは手順1でインストール済みです。
 
-1. **ディレクトリ作成**
+1. **niri のインストール（Omakasui APTリポジトリ）**
+   Debian 13 公式に niri が無いため、Omakasui リポジトリから入れます：
    ```sh
-   sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+   wget -qO /tmp/omakasui-archive-keyring.deb "https://packages.omakasui.org/omakasui-archive-keyring/trixie.deb"
+   sudo dpkg -i /tmp/omakasui-archive-keyring.deb
+   sudo apt update
+   sudo apt install -y niri xwayland-satellite xwayland
    ```
 
-2. **設定ファイルの配置**
-   `/etc/systemd/system/getty@tty1.service.d/override.conf` を作成（またはリポジトリからコピー）し、ユーザー名を自身の環境に合わせて修正します：
+2. **waybar の systemd サービスを mask**
+   waybar は niri 設定の `spawn-at-startup` で起動します。二重起動を防ぐため mask します（`disable` だと戻ることがあります）：
+   ```sh
+   systemctl --user mask waybar.service
+   ```
+
+3. **ログイン画面でユーザー名を最初から表示**
+   ```sh
+   sudo mkdir -p /etc/lightdm/lightdm.conf.d
+   printf '[Seat:*]\ngreeter-hide-users=false\ngreeter-show-manual-login=false\n' | sudo tee /etc/lightdm/lightdm.conf.d/50-show-user.conf
+   ```
+   ※ accountsservice と upower も合わせてインストールします（手順1に含む）。
+
+4. **tty1 自動ログインの無効化**
+   LightDM と競合するため、既存の自動ログイン override があれば退避します。`.zprofile` の `startx` もコメントアウトしておきます：
+   ```sh
+   if [ -f /etc/systemd/system/getty@tty1.service.d/override.conf ]; then
+       sudo mv /etc/systemd/system/getty@tty1.service.d/override.conf /etc/systemd/system/getty@tty1.service.d/override.conf.bak
+       sudo systemctl daemon-reload
+   fi
+   ```
+
+5. **fcitx5 の XDG autostart**
+   `home/hito/.config/autostart/org.fcitx.Fcitx5.desktop` が手順7のリンクで `~/.config/autostart/` に配置され、niri でも日本語入力が起動します。
+
+再起動後、LightDM のログイン画面（上部パネルのセッション選択）で i3 / IceWM / niri を選べます。
+
+### 5. 旧方式（tty1 自動ログイン + startx、LightDM を使わない場合）
+※ 現在の標準は LightDM 方式（手順4）です。以下は LightDM を使わず、起動時に tty1 へ自動ログインして `startx` で i3 を起動する旧方式の手順です。LightDM と併用しないでください。
+
+1. **tty1 自動ログイン**
+   ```sh
+   sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
+   sudo cp etc/systemd/system/getty@tty1.service.d/override.conf /etc/systemd/system/getty@tty1.service.d/
+   sudo systemctl daemon-reload
+   ```
+   ※ override.conf の内容（ユーザー名は環境に合わせて修正）:
    ```ini
    [Service]
    ExecStart=
    ExecStart=-/sbin/agetty --autologin <ユーザー名> --noclear %I $TERM
    ```
-   ※ リポジトリのファイルをコピーして利用する場合:
-   ```sh
-   sudo cp etc/systemd/system/getty@tty1.service.d/override.conf /etc/systemd/system/getty@tty1.service.d/
-   # 必要に応じてユーザー名 (hito) をお使いのユーザー名に書き換えてください
+
+2. **startx の自動実行**
+   `~/.zprofile`（Zsh の場合）に追記します：
+   ```zsh
+   if [[ -z "$DISPLAY" && "$(tty)" == "/dev/tty1" ]]; then
+     startx
+   fi
    ```
-
-3. **systemd 設定のリロード**
-   ```sh
-   sudo systemctl daemon-reload
-   ```
-
-### 5. startx の自動実行設定
-ログイン時に X11 (`startx`) を自動起動するようシェルのプロファイルに追記します。
-
-- **Bash を使用している場合 (`~/.bash_profile` または `~/.profile`)**:
-  ```sh
-  if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-      exec startx
-  fi
-  ```
-- **Zsh を使用している場合 (`~/.zprofile`)**:
-  ```zsh
-  if [[ -z "$DISPLAY" && "$(tty)" == "/dev/tty1" ]]; then
-    startx
-  fi
-  ```
 
 ### 6. IceWM 起動時の自動起動設定（IceWM 利用時）
 IceWM を利用する場合は、起動時に Fcitx5 や各種アプレットを自動起動するための設定を行います。i3 利用時は `.config/i3/config` の `exec` 設定がこれらを起動します。
@@ -230,11 +257,15 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
 - `volumeicon/`: システムトレイの音量アイコン設定
 - `autostart/`, `autostart-scripts/`: ログイン時にオーディオプロファイルを自動設定するスクリプト
 - `mimeapps.list`: 既定のアプリケーション関連付け設定
+- `niri/`: niri（Wayland）の設定（キーバインド・自動起動・waybar 起動）
+- `waybar/`: niri 用ステータスバーの設定
+- `conky/`: IceWM 用 Conky（アナログ時計・英語カレンダー・天気）の設定
+- `environment.d/`: セッション環境変数の設定
 
 ### 8. Mozc の確認・有効化
 `.config/fcitx5/profile` が配置されているため、通常は再起動後に自動で Mozc が有効になります。
 もし動作しない場合や設定を変更したい場合は、以下を実行してください：
-1. `startx` でデスクトップを起動します。
+1. LightDM からログインしてデスクトップを起動します。
 2. ターミナルを開き、以下を実行して設定画面を開きます：
    ```sh
    fcitx5-configtool
@@ -319,7 +350,7 @@ git push origin main
 電源を切る前に `Mod+Shift+s` を押すと、全ワークスペース（1〜10）の配置と開いているアプリが保存されます。次回起動時は自動で前回の配置が復元されます（保存が無い初回は Firefox と WezTerm が開きます）。
 
 - 復元できるのはアプリと配置までです。Firefox のタブは Firefox 自身のセッション復元、編集中ファイルの中身は各アプリ側の保存が必要です。
-- 保存先は `~/.i3/i3-resurrect/session/` です。
+- 保存先は `~/.i3/i3-resurrect/workspace_N_layout.json`（ワークスペースごと、プロファイル無し方式）です。
 
 ## niri + LightDM（セッション切り替え）
 
@@ -330,7 +361,12 @@ LightDM のログイン画面で **i3 / IceWM / niri** を切り替えられま�
 - タッチパッドのスクロール向きは `touchpad` ブロックの `natural-scroll` を無効化して調整済みです。
 - waybar は niri 設定の `spawn-at-startup` で起動します。systemd の `waybar.service` が有効だとバーが2段になるため `mask` 済みです（`disable` だと戻ることがありました）。
 - 日本語入力（fcitx5）は XDG autostart（`~/.config/autostart/org.fcitx.Fcitx5.desktop`）で起動します。
-- LightDM と競合するため、tty1 自動ログインと `.zprofile` の `startx` は無効化しています。戻す場合は `override.conf.bak` を戻し、`.zprofile` の `# startx` のコメントを外してください。
+- LightDM と競合するため、tty1 自動ログインと `.zprofile` の `startx` は無効化しています。
+- 旧方式（tty1 自動ログイン + startx）に戻す場合は、次の順で行ってください：
+  1. `sudo systemctl disable lightdm` で LightDM を無効化する（必要なら `sudo systemctl set-default multi-user.target`）。
+  2. `override.conf.bak` を `override.conf` に戻し、`sudo systemctl daemon-reload` する。
+  3. `.zprofile` の `# startx` のコメントを外す。
+  4. 再起動して、tty1 自動ログインから i3 が起動することを確認する。
 - niri には i3-resurrect 相当のセッション保存・復元はありません。
 - ログイン画面でユーザー名が最初から入るよう、`setup.sh` が `/etc/lightdm/lightdm.conf.d/50-show-user.conf`（greeter-hide-users=false）を配置します。accountsservice も合わせてインストールします。
 - waybar の電源ボタン用に、niri 設定の `environment` で PATH に `/usr/sbin` を追加しています。
