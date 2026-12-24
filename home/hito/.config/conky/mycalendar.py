@@ -1,15 +1,14 @@
 import calendar, datetime
 now = datetime.datetime.now()
-circled = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛"
-print(f"      {now.month}月 {now.year}")
-print("日 月 火 水 木 金 土")
-for week in calendar.monthcalendar(now.year, now.month):
+print(f"    {calendar.month_name[now.month]} {now.year}")
+print("Su Mo Tu We Th Fr Sa")
+for week in calendar.Calendar(firstweekday=6).monthdatescalendar(now.year, now.month):
     cells = []
     for day in week:
-        if day == 0:
-            cells.append("  ")
-        elif day == now.day:
-            cells.append(f"${{color yellow}}{day:2d}${{color}}")
+        if day.month != now.month:
+            cells.append(f"${{color grey}}{day.day:2d}${{color}}")
+        elif day == now.date():
+            cells.append(f"${{color green}}{day.day:2d}${{color}}")
         else:
-            cells.append(f"{day:2d}")
+            cells.append(f"{day.day:2d}")
     print(" ".join(cells))
