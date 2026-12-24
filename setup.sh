@@ -40,6 +40,7 @@ sudo apt install -y \
     neovim \
     xinput \
     curl \
+    wget \
     gnupg \
     ca-certificates \
     zsh \
@@ -87,9 +88,8 @@ if ! command -v niri >/dev/null 2>&1; then
 fi
 # waybarはniri設定のspawn-at-startupで起動するため、systemdサービスはmask（disableだと戻ることがある）
 systemctl --user mask waybar.service 2>/dev/null || true
-# fcitx5をXDG autostartで起動（niri/GNOME等でも日本語入力できるように）
-mkdir -p "$HOME/.config/autostart"
-[ -f /usr/share/applications/org.fcitx.Fcitx5.desktop ] && cp /usr/share/applications/org.fcitx.Fcitx5.desktop "$HOME/.config/autostart/"
+# fcitx5のXDG autostartは repo の home/hito/.config/autostart/org.fcitx.Fcitx5.desktop を
+# link-dotfiles.sh が配置する（niri等でも日本語入力できるように）
 
 # i3-resurrect（セッション保存・復元）を pipx でインストール
 echo ">>> i3-resurrect をインストールします..."
