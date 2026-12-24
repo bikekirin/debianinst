@@ -186,6 +186,7 @@ IceWM を利用する場合は、起動時に Fcitx5 や各種アプレットを
    chmod +x ~/.icewm/startup
    ```
    ※ `~/.icewm/startup` では `fcitx5 -d &` などをバックグラウンド起動します。
+   ※ Conky も `conky -d &` で自動起動します。アナログ時計（Lua/Cairo、`home/hito/.config/conky/clock.lua`）、英語カレンダー、伊丹市の天気（天気マーク表示に絵文字フォントが必要）を表示します。そのため `setup.sh` で `conky-all`（Lua/Cairo 対応版）と `fonts-noto-color-emoji` をインストールします。
 
 ### 7. デスクトップ・各種アプリの設定（.config）の配置
 Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・電源管理などの設定ファイルを配置します。

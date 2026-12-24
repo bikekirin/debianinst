@@ -35,6 +35,8 @@ sudo apt install -y \
     fcitx5-configtool \
     im-config \
     fonts-noto-cjk \
+    fonts-noto-color-emoji \
+    conky-all \
     neovim \
     xinput \
     curl \
