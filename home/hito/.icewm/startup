@@ -8,7 +8,6 @@ firefox &
 
 # xfce4-terminal を起動し、アップデートコマンドを実行してパスワード入力待ちにする
 # -e オプションでコマンドを指定し、bash を実行し続けることでターミナルを閉じないようにする
-xfce4-terminal -e "bash -c 'sudo apt update && sudo apt upgrade -y; exec bash'" &
 
 
 
@@ -28,3 +27,4 @@ xset dpms 600 900 1200
 xset +dpms
 
 conky -d &
+wezterm &
