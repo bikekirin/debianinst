@@ -137,6 +137,24 @@ if [ -f /etc/systemd/system/getty@tty1.service.d/override.conf ]; then
     sudo systemctl daemon-reload
 fi
 
+# 週1回の自動メンテナンス（キャッシュ掃除とapt更新）
+echo ">>> 週次タイマーを設定します..."
+# ユーザータイマー: link-dotfiles.sh が ~/.config/systemd をリポジトリへリンクするため、
+# enable が作る wants シンボリックリンクで作業ツリーを汚さないよう実ディレクトリに置き直す
+if [ -L "$HOME/.config/systemd" ]; then
+    rm "$HOME/.config/systemd"
+fi
+mkdir -p "$HOME/.config/systemd/user"
+cp "$SCRIPT_DIR/home/hito/.config/systemd/user/cache-clean.service" "$HOME/.config/systemd/user/"
+cp "$SCRIPT_DIR/home/hito/.config/systemd/user/cache-clean.timer" "$HOME/.config/systemd/user/"
+systemctl --user daemon-reload
+systemctl --user enable --now cache-clean.timer
+# システムタイマー: 月曜07:00に apt update && apt upgrade -y（裏で実行）
+sudo cp "$SCRIPT_DIR/etc/systemd/system/apt-weekly.service" /etc/systemd/system/
+sudo cp "$SCRIPT_DIR/etc/systemd/system/apt-weekly.timer" /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now apt-weekly.timer
+
 echo "=== セットアップが完了しました ==="
 echo "システムを再起動後、LightDMのログイン画面で i3 / IceWM / niri を選べます。"
 echo "（※設定の変更や確認は fcitx5-configtool で行えます）"
