@@ -261,6 +261,7 @@ Geany、Thunar、Mousepad、Neovim、WezTerm、Fcitx5、WirePlumber、音量・�
 - `waybar/`: niri 用ステータスバーの設定
 - `conky/`: IceWM 用 Conky（アナログ時計・英語カレンダー・天気）の設定
 - `environment.d/`: セッション環境変数の設定
+- `systemd/user/`: 週次キャッシュ掃除タイマー（cache-clean）の設定
 
 ### 8. Mozc の確認・有効化
 `.config/fcitx5/profile` が配置されているため、通常は再起動後に自動で Mozc が有効になります。
@@ -370,3 +371,9 @@ LightDM のログイン画面で **i3 / IceWM / niri** を切り替えられま�
 - niri には i3-resurrect 相当のセッション保存・復元はありません。
 - ログイン画面でユーザー名が最初から入るよう、`setup.sh` が `/etc/lightdm/lightdm.conf.d/50-show-user.conf`（greeter-hide-users=false）を配置します。accountsservice も合わせてインストールします。
 - waybar の電源ボタン用に、niri 設定の `environment` で PATH に `/usr/sbin` を追加しています。
+
+## 週次タイマー（自動メンテナンス）
+
+- `cache-clean.timer`（ユーザータイマー、週1回）: Copilot / Codex のキャッシュ（`~/.cache/copilot`、`~/.cache/codex-runtimes`、`~/.cache/Codex`）を削除します。ユニットは `home/hito/.config/systemd/user/`、`setup.sh` が `~/.config/systemd/user/` に配置して有効化します。
+- `apt-weekly.timer`（システムタイマー、月曜07:00）: `apt update && apt upgrade -y` を裏で実行します。ユニットは `etc/systemd/system/`、`setup.sh` が `/etc/systemd/system/` に配置して有効化します。電源が切れていた場合は次回起動時に実行されます（Persistent=true）。
+- 確認は `systemctl --user list-timers cache-clean.timer` と `systemctl list-timers apt-weekly.timer` でできます。
