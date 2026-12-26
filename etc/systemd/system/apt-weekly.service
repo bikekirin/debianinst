@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly apt update and upgrade
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'apt update && apt upgrade -y'
