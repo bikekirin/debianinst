@@ -1,6 +1,6 @@
 import calendar, datetime
 now = datetime.datetime.now()
-print(f"    {calendar.month_name[now.month]} {now.year}")
+print(f"      {calendar.month_abbr[now.month]} {now.year}")
 print("Su Mo Tu We Th Fr Sa")
 for week in calendar.Calendar(firstweekday=6).monthdatescalendar(now.year, now.month):
     cells = []
