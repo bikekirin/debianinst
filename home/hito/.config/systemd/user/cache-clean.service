@@ -1,0 +1,6 @@
+[Unit]
+Description=Clean copilot/codex cache
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'rm -rf ~/.cache/copilot ~/.cache/codex-runtimes ~/.cache/Codex'
