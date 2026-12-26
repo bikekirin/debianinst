@@ -1,1 +1,4 @@
 key "Super+d" dmenu_run
+key "Super+Shift+x" xdotool getactivewindow windowclose
+key "Super+Return" wezterm
+key "Super+b" firefox-esr
