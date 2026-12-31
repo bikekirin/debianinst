@@ -5,6 +5,7 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
 ---
 
 ## 目次
+- [Chromebook Full ROM化](#chromebook-full-rom化)
 - [環境の復元・クローン方法](#環境の復元クローン方法)
 - [一括セットアップ（setup.sh）](#一括セットアップsetupsh)
 - [手動での設定手順](#手動での設定手順)
@@ -22,6 +23,14 @@ lenovo14echromebook gen3をmrchromebookのスクリプトでfull rom化したも
   - [トラブルシューティング：push が拒否（rejected / fetch first）された場合](#トラブルシューティングpush-が拒否rejected--fetch-firstされた場合)
 - [セッション保存・復元（i3-resurrect）](#セッション保存復元i3-resurrect)
 - [niri + LightDM（セッション切り替え）](#niri--lightdmセッション切り替え)
+
+---
+
+## Chromebook Full ROM化
+
+このリポジトリは、Lenovo 14e Chromebook Gen 3 を MrChromebox のスクリプトで UEFI Full ROM 化した状態を前提にしています。レガシーモードから Full ROM 化する手順（CCD Open、SuzyQable による WP 解除、純正ファームウェアのバックアップ、書き込み後の OS インストール）は [Chromebook-FullROM.md](Chromebook-FullROM.md) にまとめています。
+
+Full ROM 化後は OS の再インストールが前提です。手順書を読んでから作業してください。
 
 ---
 
